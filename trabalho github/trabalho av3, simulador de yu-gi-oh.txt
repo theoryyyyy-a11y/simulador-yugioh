@@ -1,0 +1,132 @@
+trabalho av3, simulador de yu-gi-oh 
+
+let a = 0
+let i = 10
+let lpo = 8000
+let lp = 8000
+let monstro1 = {
+    nome:" Dragão branco de olhos azuis",
+    atk: 3000,
+    vivo: true, 
+    atacou: false 
+};
+let monstro2 = {
+    nome: "Mago negro", 
+    atk: 2500, 
+    vivo: true,
+    atacou: false,
+    atacou_diretamente: false};
+let monstro3 = { nome: "elefante voador", 
+atk: 1850, 
+vivo: true, 
+efeito: false,
+atacou: false,
+atacou_diretamente: false};
+let campoUsuario = [monstro2, monstro3];
+let campoOponente = [monstro1];
+const efeitos = ["","um monstro tipo dragão com 3000 de ataque","um monstro tipo mago com 2500 de ataque","um monstro tipo besta alada com 1850 de ataque, caso ele fosse ser destruido por um efeito de card, não e destruido e se fizer um ataque direto nesse turno, ganhe o duelo automaticamente","redirecionador de efeitos: caso seu oponente ative um efeito de carta que tenha como alvo um de seus monstros, redirecione o efeito para outro monstro no seu lado do campo","o livro do sabío: ao jogar essa carta um monstro tipo mago no campo ganha 500 pontos de ataque"]
+
+console.log("esse e um simulador de duelo baseado no jogo yu gi oh, mas diferente de um duelo padrão isso e mais proximo de um puzzle, você tem 8000 pontos de vida, seu oponente tem 8000, ele tem no campo duas cartas viradas para baixo e um monstro, o dragão branco de olhos azuis(1), você tem dois monstrons em ampo, o Mago negro(2) e o elefante voador(3), alem de uma carta virada para baixo (4), e uma magia na sua mão(5),se você não vencer o duelo até o fim do seu turno atual você vai perder, agora aparecera um prompt abaixo dessa mensagem, nele você podera digitar o numero do lado de uma das cartas citadas, isso gerara uma descrição detalhada da carta e seus efeitos, quando quiser partir para a etapa de combate basta colocar 0")
+
+
+while (i>0) {
+    i = parseFloat(prompt("insira a carta que gostaria de ver"))
+    
+    console.log(efeitos[i])
+}
+
+while (i===0) {
+    i = parseFloat(prompt("digite 1 para ativar o efeito da sua carta de magia e depois começar a fase de batalha , ou, digite 2 para começar a fase de batalha imediatamente"))
+    if (i<2) {
+        monstro2.atk += 500 
+        
+        console.log("Agora o seu",monstro2.nome,"tem",monstro2.atk,"pontos de ataque")
+        
+        console.log("Vendo o ataque do seu mago negro aumentar, o oponente ativou a sua armadilha, Destruição de monstro: durante o turno de seu oponente, escolha um monstro que ele controla e o destrua.")
+        
+         i = parseFloat(prompt("digite 1 para ativar o efeito da sua carta de armadilha e redirecionar o efeito para o elefante voador, digite 2 para não ativar a carta"))
+         
+         if (i=1) {
+             monstro3.efeito = true 
+            console.log("você ativou a armadilha e redirecionou o efeito para o elefante voador, o qual não foi destruido por conta do seu efeito")
+         }
+        else if (i=2) {
+             monstro2.vivo = false 
+             console.log("seu mago negro foi destruido!")
+        }
+    } else {
+        console.log("você partiu para a fase de batalha")
+    }
+}
+
+function existeMonstroVivo(campo) {
+    return campo.some(monstro => monstro.vivo);
+}
+
+function existeMonstroQuePodeAtacar(campo) {
+    return campo.some(monstro => monstro.vivo &&       !monstro.atacou);
+}
+
+function atacar(atacante) {
+
+    if (existeMonstroVivo(campoOponente)) {
+
+        let alvo = campoOponente[0];
+
+        if (atacante.atk > alvo.atk) {
+
+            lpo -= atacante.atk - alvo.atk;
+
+            alvo.vivo = false;
+
+            console.log(alvo.nome," foi destruído, os life pointes do seu oponente são",lpo);
+
+        } else if (atacante.atk < alvo.atk) {
+
+            lp -= alvo.atk - atacante.atk;
+
+            atacante.vivo = false;
+
+            console.log(atacante.nome,"foi destruído, seus life points atuais são",lp);
+
+        } else {
+
+            atacante.vivo = false;
+            alvo.vivo = false;
+
+            console.log("Os dois monstros foram destruídos");
+        }
+
+    } else {
+
+        lpo -= atacante.atk;
+
+        console.log(atacante.nome ,"atacou diretamente!" );
+        atacante.atacou_diretamente = true 
+    }
+    atacante.atacou = true 
+} 
+
+while (existeMonstroQuePodeAtacar(campoUsuario)) {
+
+    a = parseFloat(prompt("escola com qual monstro quer atacar, 1 para mago negro e 2 para elefante voador"))
+ if (a===1 && !monstro2.atacou) {
+     atacar(monstro2)
+ }
+ else if (a===1 && monstro2.atacou) {
+     console.log("esse monstro já atacou ou foi destruido")
+ }
+ else if (a===2 && !monstro3.atacou) {
+     atacar(monstro3)
+ }
+ else if (a===2 && monstro3.atacou) {
+      console.log("esse monstro já atacou ou foi destruido")
+ }
+
+}
+
+if (monstro3.efeito && monstro3.atacou_diretamente) {
+    console.log("com um poderoso ataque de sua tromba, o elefante alado trouxe a você a vitoria desse duelo, meus parabéns !")
+} else {
+    console.log("Você falhou em terminar o duelo antes do fim de seu turno, derrota !")
+}
